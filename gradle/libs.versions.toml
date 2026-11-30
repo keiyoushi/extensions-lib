@@ -7,11 +7,16 @@ maven-publish = "0.36.0"
 spotless = "8.8.0"
 tapmoc = "0.4.2"
 okhttp = "5.4.0"
+asm = "9.9"
+junit = "4.13.2"
 
 [libraries]
 injekt = { module = "com.github.mihonapp:injekt", version = "91edab2317" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+
+asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+junit = { module = "junit:junit", version.ref = "junit" }
 
 ktlint-cli = { group = "com.pinterest.ktlint", name = "ktlint-cli", version.ref = "ktlint" }
 

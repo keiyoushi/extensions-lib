@@ -25,6 +25,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SManga.memo` and `SChapter.memo`; Internal JSON object associated with the manga or chapter.
 - `HttpException`; Use it to have a standardized error message in the app across the extensions.
 - `Call.awaitSuccess`; `Call.await` variant with a check to `Response.isSuccessful`.
+- `PreviewApi`; Marks preview API, which extensions can use on every app and apps implement on their own schedule. See the README.
+- Preview `Source.language`; Primary language of the source, represented as an IETF BCP 47 language tag.
+- Preview `SManga.genres`, `banner`, `altTitles`, `sexualContent`, `score`, `readingMode` and `language`; as in tachiyomix 1.7.0-pr1.
+- Preview `SChapter.number`, `volume`, `scanlators`, `note`, `language` and `contentAccess`; as in tachiyomix 1.7.0-pr1.
+- Preview `SChapter.thumbnail` and `ThumbnailInfo`; Thumbnail image of a chapter.
+- Preview `SManga.DROPPED` and `SManga.UPCOMING`; New values for `SManga.status`.
+- Preview `SMangaUpdate.related`; Manga related to the one being updated, with a constructor taking them.
+- Preview `Source.getMigrations` and `tachiyomix.source.Migration`; Self-migrations of a source's library entries.
+- Preview `ResolvableSource`; A source that resolves a URL into a manga or chapter.
+- Preview `HttpSource.getFullChapter`; Downloads a chapter as one archive file.
+- Preview `ImageDecoder`; Decodes images with the app's own image decoder, for formats Android can't decode on every version (AVIF, JPEG XL, HEIF).
+- Preview `SManga.originalLanguage`; Language the series was originally published in, represented as an IETF BCP 47 language tag.
+- Preview `SManga.rating`, `trackers` and `links`; The site's rating on its own scale, the series' tracker ids and the site's links.
+- Preview `Page.backgroundMusicUrl`; Audio to play while the page is shown.
 
 ### Deprecated
 - `CatalogueSource.fetchPopularManga`; Deprecated in favor of `Source.getPopularManga`.
@@ -46,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 - Begin tracking ABI changes.
+- Check that every preview member carries `PreviewApi` in the published classes.
 - Bump Android `compileSdk` to `37`.
 - Replace dependency `com.github.inorichi.injekt:injekt-core` → `com.github.mihonapp:injekt`.
 

@@ -12,6 +12,9 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.injekt)
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.asm)
 }
 
 kotlin {
@@ -27,6 +30,14 @@ android {
     defaultConfig {
         minSdk = 26
     }
+}
+
+// PreviewApiTest reads the published classes from the release AAR.
+val releaseAar = layout.buildDirectory.file("outputs/aar/library-release.aar")
+tasks.withType<Test>().configureEach {
+    dependsOn("bundleReleaseAar")
+    inputs.file(releaseAar)
+    systemProperty("previewApi.aar", releaseAar.get().asFile.absolutePath)
 }
 
 spotless {

@@ -1,0 +1,17 @@
+package eu.kanade.tachiyomi.source.model
+
+import eu.kanade.tachiyomi.annotations.PreviewApi
+
+/**
+ * Class that holds information for a chapter thumbnail.
+ *
+ * @param url the url to the thumbnail.
+ * @param aspectRatio the aspect ratio of the image. Defaults to 1.0. The app clamps it between
+ * 0.5 and 2.0.
+ */
+@Suppress("UNUSED")
+@PreviewApi(since = "1.7-preview")
+class ThumbnailInfo(
+    val url: String?,
+    val aspectRatio: Double = 1.0,
+)

@@ -99,6 +99,11 @@ public final class eu/kanade/tachiyomi/AppInfo {
 	public final fun getVersionName ()Ljava/lang/String;
 }
 
+public abstract interface annotation class eu/kanade/tachiyomi/annotations/PreviewApi : java/lang/annotation/Annotation {
+	public abstract fun absent ()Ljava/lang/String;
+	public abstract fun since ()Ljava/lang/String;
+}
+
 public final class eu/kanade/tachiyomi/network/HttpException : java/lang/IllegalStateException {
 	public fun <init> (I)V
 	public final fun getCode ()I
@@ -133,6 +138,7 @@ public abstract interface class eu/kanade/tachiyomi/source/CatalogueSource : eu/
 	public fun getDisableRelatedMangas ()Z
 	public fun getDisableRelatedMangasBySearch ()Z
 	public abstract fun getLang ()Ljava/lang/String;
+	public fun getLanguage ()Ljava/lang/String;
 	public fun getSupportsRelatedMangas ()Z
 }
 
@@ -141,6 +147,8 @@ public final class eu/kanade/tachiyomi/source/CatalogueSource$DefaultImpls {
 	public static fun getDisableRelatedMangas (Leu/kanade/tachiyomi/source/CatalogueSource;)Z
 	public static fun getDisableRelatedMangasBySearch (Leu/kanade/tachiyomi/source/CatalogueSource;)Z
 	public static fun getFilterList (Leu/kanade/tachiyomi/source/CatalogueSource;)Leu/kanade/tachiyomi/source/model/FilterList;
+	public static fun getLanguage (Leu/kanade/tachiyomi/source/CatalogueSource;)Ljava/lang/String;
+	public static fun getMigrations (Leu/kanade/tachiyomi/source/CatalogueSource;)Ljava/util/List;
 	public static fun getSupportsRelatedMangas (Leu/kanade/tachiyomi/source/CatalogueSource;)Z
 }
 
@@ -148,11 +156,35 @@ public abstract interface class eu/kanade/tachiyomi/source/ConfigurableSource {
 	public abstract fun setupPreferenceScreen (Landroidx/preference/PreferenceScreen;)V
 }
 
+public abstract interface class eu/kanade/tachiyomi/source/ResolvableSource {
+	public abstract fun canResolve (Lokhttp3/HttpUrl;)Z
+	public abstract fun getResource (Lokhttp3/HttpUrl;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class eu/kanade/tachiyomi/source/ResolvableSource$Resource {
+}
+
+public final class eu/kanade/tachiyomi/source/ResolvableSource$Resource$Manga : eu/kanade/tachiyomi/source/ResolvableSource$Resource {
+	public fun <init> (Leu/kanade/tachiyomi/source/model/SManga;Leu/kanade/tachiyomi/source/model/SChapter;)V
+	public synthetic fun <init> (Leu/kanade/tachiyomi/source/model/SManga;Leu/kanade/tachiyomi/source/model/SChapter;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Leu/kanade/tachiyomi/source/model/SManga;
+	public final fun component2 ()Leu/kanade/tachiyomi/source/model/SChapter;
+	public final fun copy (Leu/kanade/tachiyomi/source/model/SManga;Leu/kanade/tachiyomi/source/model/SChapter;)Leu/kanade/tachiyomi/source/ResolvableSource$Resource$Manga;
+	public static synthetic fun copy$default (Leu/kanade/tachiyomi/source/ResolvableSource$Resource$Manga;Leu/kanade/tachiyomi/source/model/SManga;Leu/kanade/tachiyomi/source/model/SChapter;ILjava/lang/Object;)Leu/kanade/tachiyomi/source/ResolvableSource$Resource$Manga;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChapter ()Leu/kanade/tachiyomi/source/model/SChapter;
+	public final fun getManga ()Leu/kanade/tachiyomi/source/model/SManga;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class eu/kanade/tachiyomi/source/Source {
 	public fun getFilterList ()Leu/kanade/tachiyomi/source/model/FilterList;
 	public abstract fun getId ()J
+	public abstract fun getLanguage ()Ljava/lang/String;
 	public abstract fun getLatestUpdates (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getMangaUpdate (Leu/kanade/tachiyomi/source/model/SManga;Ljava/util/List;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getMigrations ()Ljava/util/List;
 	public abstract fun getName ()Ljava/lang/String;
 	public abstract fun getPageList (Leu/kanade/tachiyomi/source/model/SChapter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun getPopularManga (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -162,6 +194,7 @@ public abstract interface class eu/kanade/tachiyomi/source/Source {
 
 public final class eu/kanade/tachiyomi/source/Source$DefaultImpls {
 	public static fun getFilterList (Leu/kanade/tachiyomi/source/Source;)Leu/kanade/tachiyomi/source/model/FilterList;
+	public static fun getMigrations (Leu/kanade/tachiyomi/source/Source;)Ljava/util/List;
 }
 
 public abstract interface class eu/kanade/tachiyomi/source/SourceFactory {
@@ -309,10 +342,12 @@ public final class eu/kanade/tachiyomi/source/model/MangasPage {
 public final class eu/kanade/tachiyomi/source/model/Page {
 	public fun <init> (ILjava/lang/String;Ljava/lang/String;Landroid/net/Uri;)V
 	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Landroid/net/Uri;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBackgroundMusicUrl ()Ljava/lang/String;
 	public final fun getImageUrl ()Ljava/lang/String;
 	public final fun getIndex ()I
 	public final fun getUri ()Landroid/net/Uri;
 	public final fun getUrl ()Ljava/lang/String;
+	public final fun setBackgroundMusicUrl (Ljava/lang/String;)V
 	public final fun setImageUrl (Ljava/lang/String;)V
 	public final fun setUri (Landroid/net/Uri;)V
 }
@@ -320,52 +355,125 @@ public final class eu/kanade/tachiyomi/source/model/Page {
 public abstract interface class eu/kanade/tachiyomi/source/model/SChapter {
 	public static final field Companion Leu/kanade/tachiyomi/source/model/SChapter$Companion;
 	public abstract fun getChapter_number ()F
+	public abstract fun getContentAccess ()Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess;
 	public abstract fun getDate_upload ()J
+	public abstract fun getLanguage ()Ljava/lang/String;
 	public abstract fun getMemo ()Lkotlinx/serialization/json/JsonObject;
 	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getNote ()Ljava/lang/String;
+	public abstract fun getNumber ()Ljava/lang/String;
 	public abstract fun getScanlator ()Ljava/lang/String;
+	public abstract fun getScanlators ()Ljava/util/List;
+	public abstract fun getThumbnail ()Leu/kanade/tachiyomi/source/model/ThumbnailInfo;
 	public abstract fun getUrl ()Ljava/lang/String;
+	public abstract fun getVolume ()Ljava/lang/String;
 	public abstract fun setChapter_number (F)V
+	public abstract fun setContentAccess (Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess;)V
 	public abstract fun setDate_upload (J)V
+	public abstract fun setLanguage (Ljava/lang/String;)V
 	public abstract fun setMemo (Lkotlinx/serialization/json/JsonObject;)V
 	public abstract fun setName (Ljava/lang/String;)V
+	public abstract fun setNote (Ljava/lang/String;)V
+	public abstract fun setNumber (Ljava/lang/String;)V
 	public abstract fun setScanlator (Ljava/lang/String;)V
+	public abstract fun setScanlators (Ljava/util/List;)V
+	public abstract fun setThumbnail (Leu/kanade/tachiyomi/source/model/ThumbnailInfo;)V
 	public abstract fun setUrl (Ljava/lang/String;)V
+	public abstract fun setVolume (Ljava/lang/String;)V
 }
 
 public final class eu/kanade/tachiyomi/source/model/SChapter$Companion {
 	public final fun create ()Leu/kanade/tachiyomi/source/model/SChapter;
 }
 
+public abstract interface class eu/kanade/tachiyomi/source/model/SChapter$ContentAccess {
+}
+
+public final class eu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Locked : eu/kanade/tachiyomi/source/model/SChapter$ContentAccess {
+	public static final field INSTANCE Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Locked;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class eu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Open : eu/kanade/tachiyomi/source/model/SChapter$ContentAccess {
+	public static final field INSTANCE Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Open;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class eu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Scheduled : eu/kanade/tachiyomi/source/model/SChapter$ContentAccess {
+	public fun <init> (Lkotlin/time/Instant;)V
+	public final fun component1 ()Lkotlin/time/Instant;
+	public final fun copy (Lkotlin/time/Instant;)Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Scheduled;
+	public static synthetic fun copy$default (Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Scheduled;Lkotlin/time/Instant;ILjava/lang/Object;)Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Scheduled;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUnlockAt ()Lkotlin/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class eu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Unlocked : eu/kanade/tachiyomi/source/model/SChapter$ContentAccess {
+	public static final field INSTANCE Leu/kanade/tachiyomi/source/model/SChapter$ContentAccess$Unlocked;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class eu/kanade/tachiyomi/source/model/SManga {
 	public static final field CANCELLED I
 	public static final field COMPLETED I
 	public static final field Companion Leu/kanade/tachiyomi/source/model/SManga$Companion;
+	public static final field DROPPED I
 	public static final field LICENSED I
 	public static final field ONGOING I
 	public static final field ON_HIATUS I
 	public static final field PUBLISHING_FINISHED I
 	public static final field UNKNOWN I
+	public static final field UPCOMING I
+	public abstract fun getAltTitles ()Ljava/util/List;
 	public abstract fun getArtist ()Ljava/lang/String;
 	public abstract fun getAuthor ()Ljava/lang/String;
+	public abstract fun getBanner ()Ljava/lang/String;
 	public abstract fun getDescription ()Ljava/lang/String;
 	public abstract fun getGenre ()Ljava/lang/String;
+	public abstract fun getGenres ()Ljava/util/List;
 	public abstract fun getInitialized ()Z
+	public abstract fun getLanguage ()Ljava/lang/String;
+	public abstract fun getLinks ()Ljava/util/List;
 	public abstract fun getMemo ()Lkotlinx/serialization/json/JsonObject;
+	public abstract fun getOriginalLanguage ()Ljava/lang/String;
+	public abstract fun getRating ()Leu/kanade/tachiyomi/source/model/SManga$Rating;
+	public abstract fun getReadingMode ()Leu/kanade/tachiyomi/source/model/SManga$ReadingMode;
+	public abstract fun getScore ()Ljava/lang/Integer;
+	public abstract fun getSexualContent ()Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
 	public abstract fun getStatus ()I
 	public abstract fun getThumbnail_url ()Ljava/lang/String;
 	public abstract fun getTitle ()Ljava/lang/String;
+	public abstract fun getTrackers ()Ljava/util/Map;
 	public abstract fun getUpdate_strategy ()Leu/kanade/tachiyomi/source/model/UpdateStrategy;
 	public abstract fun getUrl ()Ljava/lang/String;
+	public abstract fun setAltTitles (Ljava/util/List;)V
 	public abstract fun setArtist (Ljava/lang/String;)V
 	public abstract fun setAuthor (Ljava/lang/String;)V
+	public abstract fun setBanner (Ljava/lang/String;)V
 	public abstract fun setDescription (Ljava/lang/String;)V
 	public abstract fun setGenre (Ljava/lang/String;)V
+	public abstract fun setGenres (Ljava/util/List;)V
 	public abstract fun setInitialized (Z)V
+	public abstract fun setLanguage (Ljava/lang/String;)V
+	public abstract fun setLinks (Ljava/util/List;)V
 	public abstract fun setMemo (Lkotlinx/serialization/json/JsonObject;)V
+	public abstract fun setOriginalLanguage (Ljava/lang/String;)V
+	public abstract fun setRating (Leu/kanade/tachiyomi/source/model/SManga$Rating;)V
+	public abstract fun setReadingMode (Leu/kanade/tachiyomi/source/model/SManga$ReadingMode;)V
+	public abstract fun setScore (Ljava/lang/Integer;)V
+	public abstract fun setSexualContent (Leu/kanade/tachiyomi/source/model/SManga$SexualContent;)V
 	public abstract fun setStatus (I)V
 	public abstract fun setThumbnail_url (Ljava/lang/String;)V
 	public abstract fun setTitle (Ljava/lang/String;)V
+	public abstract fun setTrackers (Ljava/util/Map;)V
 	public abstract fun setUpdate_strategy (Leu/kanade/tachiyomi/source/model/UpdateStrategy;)V
 	public abstract fun setUrl (Ljava/lang/String;)V
 }
@@ -373,18 +481,81 @@ public abstract interface class eu/kanade/tachiyomi/source/model/SManga {
 public final class eu/kanade/tachiyomi/source/model/SManga$Companion {
 	public static final field CANCELLED I
 	public static final field COMPLETED I
+	public static final field DROPPED I
 	public static final field LICENSED I
 	public static final field ONGOING I
 	public static final field ON_HIATUS I
 	public static final field PUBLISHING_FINISHED I
 	public static final field UNKNOWN I
+	public static final field UPCOMING I
 	public final fun create ()Leu/kanade/tachiyomi/source/model/SManga;
+}
+
+public final class eu/kanade/tachiyomi/source/model/SManga$Link {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Leu/kanade/tachiyomi/source/model/SManga$Link;
+	public static synthetic fun copy$default (Leu/kanade/tachiyomi/source/model/SManga$Link;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Leu/kanade/tachiyomi/source/model/SManga$Link;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class eu/kanade/tachiyomi/source/model/SManga$Rating {
+	public fun <init> (DILjava/lang/Integer;)V
+	public synthetic fun <init> (DILjava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (DILjava/lang/Integer;)Leu/kanade/tachiyomi/source/model/SManga$Rating;
+	public static synthetic fun copy$default (Leu/kanade/tachiyomi/source/model/SManga$Rating;DILjava/lang/Integer;ILjava/lang/Object;)Leu/kanade/tachiyomi/source/model/SManga$Rating;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMax ()I
+	public final fun getValue ()D
+	public final fun getVotes ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class eu/kanade/tachiyomi/source/model/SManga$ReadingMode : java/lang/Enum {
+	public static final field LeftToRight Leu/kanade/tachiyomi/source/model/SManga$ReadingMode;
+	public static final field LongStrip Leu/kanade/tachiyomi/source/model/SManga$ReadingMode;
+	public static final field RightToLeft Leu/kanade/tachiyomi/source/model/SManga$ReadingMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Leu/kanade/tachiyomi/source/model/SManga$ReadingMode;
+	public static fun values ()[Leu/kanade/tachiyomi/source/model/SManga$ReadingMode;
+}
+
+public final class eu/kanade/tachiyomi/source/model/SManga$SexualContent : java/lang/Enum {
+	public static final field Erotic Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
+	public static final field Pornographic Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
+	public static final field Safe Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
+	public static final field Sensual Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
+	public static final field Suggestive Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
+	public static fun values ()[Leu/kanade/tachiyomi/source/model/SManga$SexualContent;
 }
 
 public final class eu/kanade/tachiyomi/source/model/SMangaUpdate {
 	public fun <init> (Leu/kanade/tachiyomi/source/model/SManga;Ljava/util/List;)V
+	public fun <init> (Leu/kanade/tachiyomi/source/model/SManga;Ljava/util/List;Ljava/util/List;)V
 	public final fun getChapters ()Ljava/util/List;
 	public final fun getManga ()Leu/kanade/tachiyomi/source/model/SManga;
+	public final fun getRelated ()Lkotlin/jvm/functions/Function1;
+}
+
+public final class eu/kanade/tachiyomi/source/model/ThumbnailInfo {
+	public fun <init> (Ljava/lang/String;D)V
+	public synthetic fun <init> (Ljava/lang/String;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAspectRatio ()D
+	public final fun getUrl ()Ljava/lang/String;
 }
 
 public final class eu/kanade/tachiyomi/source/model/UpdateStrategy : java/lang/Enum {
@@ -404,11 +575,14 @@ public abstract class eu/kanade/tachiyomi/source/online/HttpSource : eu/kanade/t
 	public fun getDisableRelatedMangas ()Z
 	public fun getDisableRelatedMangasBySearch ()Z
 	public fun getFilterList ()Leu/kanade/tachiyomi/source/model/FilterList;
+	public fun getFullChapter (Leu/kanade/tachiyomi/source/model/SChapter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getHeaders ()Lokhttp3/Headers;
 	public fun getHomeUrl ()Ljava/lang/String;
 	public fun getId ()J
 	public fun getImageUrl (Leu/kanade/tachiyomi/source/model/Page;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getLanguage ()Ljava/lang/String;
 	public abstract fun getMangaUrl (Leu/kanade/tachiyomi/source/model/SManga;)Ljava/lang/String;
+	public fun getMigrations ()Ljava/util/List;
 	protected final fun getNetwork ()Leu/kanade/tachiyomi/network/NetworkHelper;
 	public fun getSupportsRelatedMangas ()Z
 	public fun getVersionId ()I
@@ -417,5 +591,15 @@ public abstract class eu/kanade/tachiyomi/source/online/HttpSource : eu/kanade/t
 	public final fun setUrlWithoutDomain (Leu/kanade/tachiyomi/source/model/SChapter;Ljava/lang/String;)V
 	public final fun setUrlWithoutDomain (Leu/kanade/tachiyomi/source/model/SManga;Ljava/lang/String;)V
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class eu/kanade/tachiyomi/util/ImageDecoder {
+	public static final field INSTANCE Leu/kanade/tachiyomi/util/ImageDecoder;
+	public final fun decode (Ljava/io/InputStream;)Landroid/graphics/Bitmap;
+}
+
+public abstract interface class tachiyomix/source/Migration {
+	public abstract fun getVersion ()I
+	public abstract fun migrate (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
